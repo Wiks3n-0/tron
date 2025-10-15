@@ -76,13 +76,30 @@ public class BuildArguments {
   @Setter
   private boolean visible = false;
 
+  @Getter
+  @Setter
+  private String input;
+
   public BuildArguments(CallArguments args) {
     from = args.getFrom();
     to = args.getTo();
     gas = args.getGas();
     gasPrice = args.getGasPrice();
     value = args.getValue();
-    data = args.getData();
+
+    // Use the new unified method to get transaction data for compatibility
+    data = args.getTransactionData();
+    input = args.getTransactionData();
+  }
+
+  /**
+   * Get the transaction data, supporting both 'data' and 'input' params
+   */
+  public String getTransactionData() {
+    if (StringUtils.isNotEmpty(input)) {
+      return input;
+    }
+    return data;
   }
 
   public ContractType getContractType(Wallet wallet) throws JsonRpcInvalidRequestException,
@@ -92,7 +109,7 @@ public class BuildArguments {
     // to is null
     if (paramStringIsNull(to)) {
       // data is null
-      if (paramStringIsNull(data)) {
+      if (paramStringIsNull(getTransactionData())) {
         throw new JsonRpcInvalidRequestException("invalid json request");
       }
 
